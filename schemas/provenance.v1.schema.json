@@ -100,6 +100,75 @@
     "methodology_disclaimer": {
       "type": "string",
       "description": "Declaração de transparência metodológica da BRAN Org."
+    },
+    "zenodo_doi": {
+      "type": ["string", "null"],
+      "description": "DOI persistente do depósito da base no Zenodo (opcional; preencher quando disponível)."
+    },
+    "curation_stage": {
+      "type": "string",
+      "enum": ["AUDITED", "IN_CURATION", "RAW"],
+      "description": "Estágio editorial do acervo (usado para aplicar teto de averiguação quando em saneamento)."
+    },
+    "temporal_coverage": {
+      "type": "object",
+      "description": "Mapa de cobertura temporal e edições históricas esperadas vs. catalogadas.",
+      "properties": {
+        "span": { "type": "string" },
+        "cadence": { "type": "string" },
+        "expected_editions_total": { "type": "integer", "minimum": 1 },
+        "cataloged_editions_total": { "type": "integer", "minimum": 0 },
+        "coverage_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "cataloged_years": { "type": "array", "items": { "type": "integer" } },
+        "no_event_years": { "type": "array", "items": { "type": "integer" } },
+        "missing_editions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edition": { "type": "string" },
+              "year": { "type": "integer" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "trust_score": {
+      "type": "object",
+      "description": "Pontuação objetiva de confiabilidade (0-100) e zona de cor calculada pela CRONA.",
+      "required": ["score", "zone", "label", "breakdown"],
+      "properties": {
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "raw_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "zone": { "type": "string", "enum": ["GREEN", "YELLOW", "ORANGE", "RED"] },
+        "label": { "type": "string" },
+        "breakdown": {
+          "type": "object",
+          "properties": {
+            "schema_compliance": { "type": "number" },
+            "historical_coverage": { "type": "number" },
+            "traceability": { "type": "number" },
+            "metadata_completeness": { "type": "number" },
+            "preservation": { "type": "number" }
+          }
+        },
+        "caps_applied": { "type": "array", "items": { "type": "string" } },
+        "calculated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "score_history": {
+      "type": "array",
+      "description": "Histórico enxuto de evolução do score (gravado quando há mudança de nota ou zona).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "zone": { "type": "string", "enum": ["GREEN", "YELLOW", "ORANGE", "RED"] },
+          "total_records": { "type": "integer", "minimum": 0 }
+        }
+      }
     }
   },
   "additionalProperties": true
