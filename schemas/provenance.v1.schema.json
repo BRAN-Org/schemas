@@ -134,9 +134,23 @@
         }
       }
     },
-    "trust_score": {
+    "quality_diagnostics": {
       "type": "object",
-      "description": "Pontuação objetiva de confiabilidade (0-100) e zona de cor calculada pela CRONA.",
+      "description": "Diagnósticos objetivos de prontidão para pesquisa bibliométrica.",
+      "properties": {
+        "duplicate_ids_count": { "type": "integer", "minimum": 0 },
+        "empty_authors_count": { "type": "integer", "minimum": 0 },
+        "bad_encoding_count": { "type": "integer", "minimum": 0 },
+        "format_parity_ok": { "type": "boolean" },
+        "fts5_ok": { "type": "boolean" },
+        "pdf_coverage_rate": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "url_or_pdf_coverage_rate": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "abstract_coverage_rate": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "maturity_score": {
+      "type": "object",
+      "description": "Índice de Maturidade do acervo (0-100) e zona de classificação calculados pela CRONA.",
       "required": ["score", "zone", "label", "breakdown"],
       "properties": {
         "score": { "type": "integer", "minimum": 0, "maximum": 100 },
@@ -146,11 +160,11 @@
         "breakdown": {
           "type": "object",
           "properties": {
-            "schema_compliance": { "type": "number" },
-            "historical_coverage": { "type": "number" },
-            "traceability": { "type": "number" },
-            "metadata_completeness": { "type": "number" },
-            "preservation": { "type": "number" }
+            "schema_and_uniqueness": { "type": "number" },
+            "format_parity_and_hashes": { "type": "number" },
+            "traceability_and_access": { "type": "number" },
+            "bibliographic_completeness": { "type": "number" },
+            "historical_coverage": { "type": "number" }
           }
         },
         "caps_applied": { "type": "array", "items": { "type": "string" } },

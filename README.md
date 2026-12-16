@@ -1,54 +1,52 @@
-# Schemas Oficiais de Dados — BRAN Org (`BRAN-Org/schemas`)
+# Schemas de Dados — BRAN Org (`BRAN-Org/schemas`)
 
-Este repositório centraliza os **JSON Schemas oficiais (`v1`)** e o modelo matemático do **Índice de Confiabilidade BRAN (`0–100`)** usados em todas as bases de dados abertas da organização.
-
----
-
-## Princípios de Integridade
-
-1. **Fidelidade à fonte:** Os dados reproduzem exatamente a publicação original, com hash criptográfico SHA-256. Campos ausentes na origem permanecem `null` ou `N/A` (nunca são inventados).
-2. **Rastreabilidade completa:** Todo registro possui identificador único (`id` canônico, `doi`, `OJS ID` ou `Handle`) e manifesto `provenance.json`.
-3. **Transparência de lacunas:** Edições históricas não digitalizadas na fonte original são documentadas explicitamente no mapa temporal e refletidas na pontuação de confiabilidade.
+Este repositório reúne os JSON Schemas (`v1`) e o critério de cálculo do **Índice de Maturidade (`0–100`)** aplicados às bases bibliométricas da organização.
 
 ---
 
-## Schemas Disponíveis
+## Princípios
 
-| Schema | Versão | Arquivo | Finalidade |
+1. **Fidelidade à origem:** Os registros reproduzem o que foi publicado na fonte original. Campos ausentes na publicação permanecem `null` ou `N/A`.
+2. **Rastreabilidade:** Todo registro possui identificador único (`id`, `doi`, `OJS ID` ou `Handle`) e manifesto `provenance.json` com hashes SHA-256.
+3. **Paridade entre formatos:** As versões `.json`, `.csv` e `.sqlite` (com FTS5) devem conter exatamente a mesma contagem de registros.
+
+---
+
+## Schemas
+
+| Schema | Versão | Arquivo | Descrição |
 | :--- | :---: | :--- | :--- |
-| **Artigos & Anais** | `v1` | [`schemas/article.v1.schema.json`](schemas/article.v1.schema.json) | Contrato de metadados de artigos, trabalhos, autoria, proveniência e validação. |
-| **Eventos Acadêmicos** | `v1` | [`schemas/event.v1.schema.json`](schemas/event.v1.schema.json) | Estrutura de conferências, edições, simpósios e periódicos. |
-| **Proveniência & Score** | `v1` | [`schemas/provenance.v1.schema.json`](schemas/provenance.v1.schema.json) | Manifesto da base (`source_url`, `raw_data_sha256`, `temporal_coverage`, `trust_score`, `score_history`). |
+| **Artigos e Anais** | `v1` | [`schemas/article.v1.schema.json`](schemas/article.v1.schema.json) | Estrutura de artigos, autoria, identificadores, proveniência e validação. |
+| **Eventos** | `v1` | [`schemas/event.v1.schema.json`](schemas/event.v1.schema.json) | Metadados de conferências, edições e periódicos. |
+| **Proveniência e Maturidade** | `v1` | [`schemas/provenance.v1.schema.json`](schemas/provenance.v1.schema.json) | Manifesto da base (`source_url`, `raw_data_sha256`, `temporal_coverage`, `quality_diagnostics`, `maturity_score`, `score_history`). |
 
 ---
 
-## Índice de Confiabilidade BRAN (`0–100`)
+## Índice de Maturidade (`0–100`)
 
-Cada base de dados recebe uma nota determinística de **0 a 100 pontos** calculada automaticamente pela CRONA a partir de 5 dimensões auditáveis:
+Cada base recebe uma pontuação automática de `0` a `100` calculada pela CRONA a partir de cinco verificações objetivas:
 
-| Dimensão | Peso Máximo | Critério Objetivo |
+| Dimensão | Peso | O que é auditado |
 | :--- | :---: | :--- |
-| **1. Conformidade de Schema** | `25 pts` | `25` se 100% dos registros passam no `article.v1.schema.json`; `0` se houver erro estrutural. |
-| **2. Cobertura Histórica** | `30 pts` | `(edições_catalogadas / total_edições_históricas) × 30` conforme `temporal_coverage`. |
-| **3. Rastreabilidade (IDs)** | `20 pts` | `taxa_identificação_global × 20` (ausência de registros órfãos sem ID/DOI). |
-| **4. Completude na Origem** | `15 pts` | `7.5 × taxa(título + autores + ano) + 7.5 × taxa(resumos)`. |
-| **5. Preservação & Reprodutibilidade** | `10 pts` | `5 pts` por checksum SHA-256 íntegro + `5 pts` por DOI no Zenodo (bônus opcional, sem bloqueio de release). |
+| **1. Schema e Unicidade** | `25 pts` | Conformidade com `article.v1.schema.json`, ausência de IDs duplicados e codificação UTF-8 íntegra. |
+| **2. Paridade e Checksums** | `10 pts` | Mesma contagem de registros em `.json`, `.csv` e `.sqlite` + tabela FTS5 ativa (`6 pts`) e hash SHA-256 (`4 pts`). |
+| **3. Rastreabilidade e Acesso** | `20 pts` | Registros com identificador (`10 pts`) e link ativo para PDF ou página original (`10 pts`). |
+| **4. Campos Bibliográficos** | `15 pts` | Presença real de título (`5 pts`), autoria não vazia (`5 pts`) e ano válido (`5 pts`) — sem punir ausência de resumo em acervos antigos. |
+| **5. Cobertura Histórica** | `30 pts` | Proporção de edições/anos catalogados frente ao total histórico existente (`temporal_coverage`). |
 
-### Tetos Automáticos e Zonas de Cor
+### Tetos e Zonas
 
-Para evitar notas artificialmente altas em acervos com lacunas severas ou ainda em saneamento, aplicam-se tetos objetivos:
+- **Erro de schema, ID duplicado, divergência entre JSON/CSV/SQLite ou estágio `RAW`:** teto `49` (`RED`).
+- **Saneamento manual em curso (`IN_CURATION`):** teto ajustado à faixa `ORANGE` (`<= 69`).
+- **Cobertura histórica inferior a `60%`:** teto `68` (`ORANGE` — acervo fragmentado na origem).
+- **Cobertura histórica parcial (`60%` a `94,9%`):** teto `85` (`YELLOW`).
 
-- **Erro de schema:** teto automático em `39` pontos (`RED`).
-- **Cobertura histórica inferior a 60% das edições (`coverage_ratio < 0.60`):** teto automático em `39` pontos (`RED`).
-- **Estágio em saneamento manual (`curation_stage = "IN_CURATION"`):** teto automático em `69` pontos (`ORANGE`).
-- **Cobertura histórica parcial (`0.60 <= coverage_ratio < 0.95`):** teto automático em `84` pontos (`YELLOW`).
-
-| Faixa de Nota | Zona | Significado |
+| Faixa | Zona | Significado |
 | :---: | :---: | :--- |
-| **85 – 100** | 🟢 **Verde** | **Auditado e Completo** — Cobertura integral, schema válido, rastreabilidade e preservação verificadas. |
-| **70 – 84** | 🟡 **Amarela** | **Fiel à Fonte (Cobertura Parcial)** — Dados íntegros, porém com lacunas históricas documentadas na fonte original. |
-| **40 – 69** | 🟠 **Laranja** | **Em Averiguação** — Base em processo ativo de saneamento, conferência de autoria ou revisão de metadados. |
-| **0 – 39** | 🔴 **Vermelha** | **Acervo Fragmentado / Crítico** — Grandes lacunas históricas de edições ou base ainda não auditada. |
+| **90 – 100** | 🟢 **Verde** | **Completo e Auditado** — Cobertura >= 95%, schema válido, paridade entre formatos e links preservados. |
+| **70 – 89** | 🟡 **Amarelo** | **Validado (Cobertura Parcial)** — Dados auditados, com lacunas históricas documentadas na fonte. |
+| **50 – 69** | 🟠 **Laranja** | **Em Curadoria / Fragmentado** — Base em revisão de metadados ou com mais de 40% das edições ausentes na origem. |
+| **0 – 49** | 🔴 **Vermelho** | **Bruto / Erro Estrutural** — Falha de schema, IDs duplicados, dessincronia entre formatos ou base não auditada. |
 
 ---
 
